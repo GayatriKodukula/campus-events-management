@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ role }} Sign Up - CampusEvents{% endblock %}
+{% block body_class %}landing-body{% endblock %}
+
+{% block content %}
+<div style="max-width: 620px; margin: 32px auto; padding: 0 20px;">
+  <div style="background: white; border-radius: 16px; padding: 36px 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
+    <h2 style="font-size: 26px; font-weight: 800; color: #1e293b; margin-bottom: 8px; text-align: center;">
+      Create {{ role }} Account
+    </h2>
+
+    <div style="background: #e0f2fe; border-left: 4px solid #0284c7; padding: 12px 16px; border-radius: 6px; margin-bottom: 24px; font-size: 13.5px; color: #0369a1;">
+      <strong>⚠️ Authorized Email Requirement:</strong>
+      Registration is strictly restricted to authorized institutional email IDs ending with
+      <strong>@{% for d in authorized_domains %}{{ d }}{% if not forloop.last %}, @{% endif %}{% endfor %}</strong>.
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom: 16px;">
+          {{ form.non_field_errors.0 }}
+        </div>
+      {% endif %}
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <div class="form-group">
+          <label class="form-label" style="color: #374151;">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div style="color: #ef4444; font-size: 12px; margin-top: 2px;">{{ form.username.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: #374151;">Authorized Email</label>
+          {{ form.email }}
+          {% if form.email.errors %}<div style="color: #ef4444; font-size: 12px; margin-top: 2px;">{{ form.email.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <div class="form-group">
+          <label class="form-label" style="color: #374151;">First Name</label>
+          {{ form.first_name }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: #374151;">Last Name</label>
+          {{ form.last_name }}
+        </div>
+      </div>
+
+      {% if not is_admin %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label class="form-label" style="color: #374151;">Roll No</label>
+            {{ form.roll_no }}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="color: #374151;">Branch</label>
+            {{ form.branch }}
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label class="form-label" style="color: #374151;">Year</label>
+            {{ form.year }}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="color: #374151;">College</label>
+            {{ form.college }}
+          </div>
+        </div>
+      {% else %}
+        <div class="form-group">
+          <label class="form-label" style="color: #374151;">Admin Authorization Code</label>
+          {{ form.admin_secret }}
+          <span style="font-size: 11.5px; color: #64748b;">Hint: Use <code>ADMIN2025</code> for demo authorization.</span>
+          {% if form.admin_secret.errors %}<div style="color: #ef4444; font-size: 12px; margin-top: 2px;">{{ form.admin_secret.errors.0 }}</div>{% endif %}
+        </div>
+      {% endif %}
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <div class="form-group">
+          <label class="form-label" style="color: #374151;">Password</label>
+          {{ form.password }}
+          {% if form.password.errors %}<div style="color: #ef4444; font-size: 12px; margin-top: 2px;">{{ form.password.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: #374151;">Confirm Password</label>
+          {{ form.confirm_password }}
+          {% if form.confirm_password.errors %}<div style="color: #ef4444; font-size: 12px; margin-top: 2px;">{{ form.confirm_password.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn-purple" style="margin-top: 12px; padding: 12px;">
+        Register as {{ role }}
+      </button>
+
+      <div style="margin-top: 20px; text-align: center; font-size: 13.5px; color: #64748b;">
+        Already registered? <a href="{% url 'landing' %}" style="color: #6366f1; font-weight: 700; text-decoration: none;">Log In here</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

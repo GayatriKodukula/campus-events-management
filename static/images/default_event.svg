@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="350" viewBox="0 0 600 350">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#8b5cf6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="350" fill="url(#grad)" />
+  <circle cx="300" cy="150" r="70" fill="rgba(255,255,255,0.2)" />
+  <circle cx="300" cy="150" r="50" fill="rgba(255,255,255,0.3)" />
+  <text x="300" y="160" font-family="-apple-system, sans-serif" font-size="40" font-weight="bold" fill="#ffffff" text-anchor="middle">CAMPUS EVENT</text>
+  <text x="300" y="270" font-family="-apple-system, sans-serif" font-size="18" fill="rgba(255,255,255,0.9)" text-anchor="middle">Connect • Learn • Innovate</text>
+</svg>

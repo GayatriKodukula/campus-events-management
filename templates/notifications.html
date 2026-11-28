@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications - CampusEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 36px auto; padding: 0 20px;">
+  <div style="background: white; border-radius: 16px; padding: 32px; box-shadow: var(--card-shadow);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid #e5e7eb; padding-bottom: 14px;">
+      <h2 style="font-size: 22px; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 8px;">
+        <span>🔔</span> Notifications
+      </h2>
+      <a href="{% url 'dashboard' %}" style="font-size: 13.5px; color: #64748b; text-decoration: none; font-weight: 600;">
+        ← Back to Dashboard
+      </a>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      {% for notif in notifications %}
+        <div style="padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0; background: {% if not notif.is_read %}#eff6ff{% else %}#ffffff{% endif %}; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+          <div>
+            <div style="font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">{{ notif.title }}</div>
+            <p style="font-size: 13.5px; color: #4b5563; line-height: 1.5; margin-bottom: 6px;">{{ notif.message }}</p>
+            <span style="font-size: 12px; color: #94a3b8;">{{ notif.created_at|date:"M d, Y g:i A" }}</span>
+          </div>
+
+          {% if notif.event %}
+            <a href="{% url 'event_detail' notif.event.id %}" class="btn-blue" style="width: auto; padding: 6px 14px; font-size: 12.5px; white-space: nowrap;">
+              View Event
+            </a>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div style="text-align: center; padding: 48px; color: #94a3b8;">
+          No notifications to show.
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

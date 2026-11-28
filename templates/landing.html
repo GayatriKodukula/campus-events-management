@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}CampusEvents - College Event Management System{% endblock %}
+{% block body_class %}landing-body{% endblock %}
+
+{% block content %}
+<!-- Top Vibrant Banner (Screenshot 9) -->
+<div class="vibrant-banner">
+  <h1>Make your event More Vibrant</h1>
+</div>
+
+<!-- Two-Column Grid: List of Events (Left) and Logins (Right) -->
+<div class="landing-grid">
+  <!-- Left Column: List of Events -->
+  <div class="events-list-card">
+    <h2>List of Events</h2>
+    <div style="max-height: 580px; overflow-y: auto; padding-right: 8px;">
+      {% for event in events %}
+        <div class="landing-event-item">
+          <div class="landing-event-title">{{ event.title }}</div>
+          <div class="landing-event-desc">{{ event.description|truncatewords:25 }}</div>
+          <div class="landing-event-date">Date: {{ event.date|date:"M d, Y" }}</div>
+        </div>
+      {% empty %}
+        <p style="opacity: 0.85;">No events scheduled yet. Check back soon!</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Right Column: Admin Login and Student Login -->
+  <div class="auth-column">
+    <!-- Admin Login Card (Orange Gradient) -->
+    <div class="auth-card-admin">
+      <h3>Admin Login</h3>
+      <form method="POST" action="{% url 'landing' %}">
+        {% csrf_token %}
+        <input type="hidden" name="login_type" value="admin">
+        <div class="auth-form-group">
+          <label>Username:</label>
+          <input type="text" name="username" class="auth-input" required placeholder="admin">
+        </div>
+        <div class="auth-form-group">
+          <label>Password:</label>
+          <input type="password" name="password" class="auth-input" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn-auth-submit">Login</button>
+      </form>
+      <div style="margin-top: 12px; font-size: 12.5px; opacity: 0.95; text-align: center;">
+        Need an admin account? <a href="{% url 'admin_signup' %}" style="color: white; font-weight: 700;">Admin Sign Up</a>
+      </div>
+    </div>
+
+    <!-- Student Login Card (Purple / Pink Gradient) -->
+    <div class="auth-card-student">
+      <h3>Student Login</h3>
+      <form method="POST" action="{% url 'landing' %}">
+        {% csrf_token %}
+        <input type="hidden" name="login_type" value="student">
+        <div class="auth-form-group">
+          <label>Username:</label>
+          <input type="text" name="username" class="auth-input" required placeholder="e.g. 23e51a6622">
+        </div>
+        <div class="auth-form-group">
+          <label>Password:</label>
+          <input type="password" name="password" class="auth-input" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn-auth-submit">Login</button>
+      </form>
+      <div style="margin-top: 12px; font-size: 12.5px; opacity: 0.95; text-align: center;">
+        New student? <a href="{% url 'signup' %}" style="color: white; font-weight: 700;">Register with authorized college email</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

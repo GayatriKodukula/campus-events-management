@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Event Registrations - CampusEvents{% endblock %}
+
+{% block content %}
+<div class="two-col-container" style="grid-template-columns: 1.4fr 1fr;">
+  <!-- Left Column: Event Registrations Table (Screenshot 2 & 6) -->
+  <div class="registrations-card">
+    <h3 class="manage-title">
+      <span>📋</span> Event Registrations
+    </h3>
+
+    <div style="max-height: 700px; overflow-y: auto;">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Event Name</th>
+            <th>Student Name</th>
+            <th>Roll No</th>
+            <th>Branch</th>
+            <th>College</th>
+            <th>Date Registered</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for reg in registrations %}
+            <tr>
+              <td style="font-weight: 600; color: #1e293b;">{{ reg.event.title }}</td>
+              <td>{{ reg.student_name }}</td>
+              <td>{{ reg.roll_no|default:"None" }}</td>
+              <td>{{ reg.branch|default:"None" }}</td>
+              <td>{{ reg.college|default:"None" }}</td>
+              <td style="white-space: nowrap; color: #64748b;">{{ reg.registered_at|date:"M d, Y H:i" }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" style="text-align: center; color: #9ca3af; padding: 24px;">No registrations recorded yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Right Column: Settings Panel (Screenshot 2) -->
+  <div class="settings-card">
+    <h3 style="font-size: 20px; font-weight: 700; color: #6d28d9; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+      <span>⚙️</span> Settings
+    </h3>
+
+    <div class="settings-avatar-big">
+      {% if user.get_avatar_url %}
+        <img src="{{ user.get_avatar_url }}" alt="{{ user.username }}">
+      {% else %}
+        <span>{{ user.username|slice:":1"|upper }}</span>
+      {% endif %}
+    </div>
+
+    <form method="POST" action="{% url 'settings' %}" enctype="multipart/form-data" style="width: 100%;">
+      {% csrf_token %}
+
+      <div style="display: flex; gap: 8px; margin-bottom: 20px; justify-content: center; align-items: center;">
+        <input type="file" name="avatar" accept="image/*" style="font-size: 12px; max-width: 170px;">
+        <button type="submit" style="padding: 6px 12px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">
+          Upload Avatar
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" style="color: #374151;">Full Name</label>
+        <input type="text" name="full_name" value="{{ user.display_name }}" class="form-input">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" style="color: #374151;">Email</label>
+        <input type="email" value="{{ user.email }}" class="form-input" readonly style="background-color: #f3f4f6; cursor: not-allowed;">
+      </div>
+
+      <div style="margin-bottom: 24px;">
+        <span style="font-size: 13px; color: #4b5563;">Password</span><br>
+        <a href="{% url 'change_password' %}" style="font-size: 13px; color: #6d28d9; text-decoration: none; font-weight: 600;">
+          Change Password →
+        </a>
+      </div>
+
+      <button type="submit" class="btn-purple" style="margin-bottom: 16px; border-radius: 8px; padding: 12px;">
+        💾 Save Changes
+      </button>
+    </form>
+
+    <a href="{% url 'delete_account' %}" style="padding: 8px 18px; border: 1px solid #ef4444; color: #ef4444; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; margin-bottom: 20px;">
+      Delete Account
+    </a>
+
+    <a href="{% if user.is_admin_user %}{% url 'admin_dashboard' %}{% else %}{% url 'dashboard' %}{% endif %}" style="color: #6d28d9; text-decoration: none; font-size: 13.5px; font-weight: 600;">
+      ← Back to Dashboard
+    </a>
+  </div>
+</div>
+{% endblock %}

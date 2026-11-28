@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Interests - CampusEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 640px; margin: 40px auto; padding: 0 20px;">
+  <div style="background: white; border-radius: 16px; padding: 36px; box-shadow: var(--card-shadow);">
+    <h2 style="font-size: 22px; font-weight: 800; color: #1e293b; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+      <span>🎯</span> Personalize Your Event Recommendations
+    </h2>
+    <p style="font-size: 14px; color: #64748b; margin-bottom: 24px;">
+      Select the categories you're interested in. Our machine learning recommendation engine will customize the "Recommended for You" feed on your dashboard.
+    </p>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 28px;">
+        {% for cat in all_categories %}
+          <label style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid {% if cat in current_interests %}#6366f1{% else %}#e2e8f0{% endif %}; background: {% if cat in current_interests %}#eef2ff{% else %}#ffffff{% endif %}; border-radius: 10px; cursor: pointer; transition: all 0.2s;">
+            <input type="checkbox" name="interests" value="{{ cat }}" {% if cat in current_interests %}checked{% endif %} style="accent-color: #6366f1; width: 16px; height: 16px;">
+            <span style="font-size: 13.5px; font-weight: 700; color: #1e293b;">{{ cat }}</span>
+          </label>
+        {% endfor %}
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <a href="{% url 'dashboard' %}" style="color: #64748b; font-size: 14px; font-weight: 600; text-decoration: none;">
+          ← Back to Dashboard
+        </a>
+        <button type="submit" class="btn-purple" style="width: auto; padding: 10px 28px;">
+          Save Preferences
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

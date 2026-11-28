@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Campus Events{% endblock %}
+
+{% block content %}
+<!-- Teal / Cyan Section: Personalized For You (Screenshot 5) -->
+<section class="personalized-section">
+  <div class="section-top-row">
+    <h2 class="section-headline">Personalized for You</h2>
+    <!-- Category Filter Dropdown (Screenshot 1) -->
+    <select id="categoryFilterSelect" class="category-dropdown-select">
+      <option value="All" {% if selected_category == 'All' or not selected_category %}selected{% endif %}>All</option>
+      {% for cat in event_categories %}
+        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <h3 class="sub-headline-star">🌟 Recommended for You</h3>
+
+  <div class="cards-row">
+    {% for event in recommended_events %}
+      <div class="event-card">
+        <div class="card-image-wrap">
+          <img src="{{ event.banner_image_url }}" alt="{{ event.title }}">
+          {% if event.tag_list %}
+            <div class="card-tags-overlay">
+              {% for tag in event.tag_list|slice:":2" %}
+                <span class="tag-badge">{{ tag }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        <div class="card-content">
+          <div>
+            <h4 class="card-title">{{ event.title }}</h4>
+            <div class="card-category">{{ event.category }}</div>
+            <div class="card-date">
+              <span>📅</span> {{ event.date|date:"M d, Y" }}
+            </div>
+          </div>
+          <a href="{% url 'event_detail' event.id %}" class="btn-purple">View Details</a>
+        </div>
+      </div>
+    {% empty %}
+      <div style="background: white; border-radius: 12px; padding: 30px; text-align: center; grid-column: 1 / -1; color: #4b5563;">
+        No events currently match this category. Try selecting "All" or updating your interests!
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Blue Section: Upcoming Events (Screenshot 5) -->
+<section class="upcoming-section">
+  <h2 class="upcoming-headline">Upcoming Events</h2>
+
+  <div class="cards-row">
+    {% for event in upcoming_events %}
+      <div class="event-card">
+        <div class="card-image-wrap">
+          <img src="{{ event.banner_image_url }}" alt="{{ event.title }}">
+          {% if event.tag_list %}
+            <div class="card-tags-overlay">
+              {% for tag in event.tag_list|slice:":3" %}
+                <span class="tag-badge">{{ tag }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        <div class="card-content">
+          <div>
+            <h4 class="card-title">{{ event.title }}</h4>
+            <div class="card-category">{{ event.category }}</div>
+            <div class="card-date">
+              <span>📅</span> {{ event.date|date:"M d, Y" }}
+            </div>
+          </div>
+
+          {% if event.id in registered_event_ids %}
+            <button type="button" class="btn-blue btn-registered">Registered</button>
+          {% elif event.is_full %}
+            <button type="button" class="btn-blue" style="background-color: #9ca3af; cursor: not-allowed;" disabled>Event Full</button>
+          {% else %}
+            <a href="{% url 'event_register' event.id %}" class="btn-blue">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div style="background: white; border-radius: 12px; padding: 30px; text-align: center; grid-column: 1 / -1; color: #4b5563;">
+        No upcoming events found.
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

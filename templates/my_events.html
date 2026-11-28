@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Events - CampusEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 36px auto; padding: 0 24px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h2 style="font-size: 24px; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 10px;">
+      <span>🎟️</span> My Registered Events
+    </h2>
+    <a href="{% url 'dashboard' %}" class="btn-blue" style="width: auto; padding: 8px 18px; font-size: 13.5px;">
+      Browse More Events
+    </a>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    {% for reg in registrations %}
+      <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: var(--card-shadow); display: flex; justify-content: space-between; align-items: center; gap: 20px; border-left: 4px solid #10b981;">
+        <div style="flex: 1;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+            <h3 style="font-size: 18px; font-weight: 700; color: #111827;">{{ reg.event.title }}</h3>
+            <span style="background: #e0f2fe; color: #0369a1; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 4px;">
+              {{ reg.event.category }}
+            </span>
+          </div>
+          <div style="font-size: 13.5px; color: #64748b; margin-bottom: 6px;">
+            📅 Event Date: <strong>{{ reg.event.date|date:"M d, Y g:i A" }}</strong> | 📍 {{ reg.event.venue }}
+          </div>
+          <div style="font-size: 12.5px; color: #94a3b8;">
+            Registered on {{ reg.registered_at|date:"M d, Y H:i" }} | Roll: {{ reg.roll_no }}
+          </div>
+        </div>
+
+        <div>
+          <a href="{% url 'event_detail' reg.event.id %}" class="btn-purple" style="width: auto; padding: 8px 18px; font-size: 13.5px;">
+            View Details
+          </a>
+        </div>
+      </div>
+    {% empty %}
+      <div style="background: white; border-radius: 12px; padding: 48px; text-align: center; box-shadow: var(--card-shadow); color: #64748b;">
+        <p style="font-size: 16px; margin-bottom: 12px;">You haven't registered for any events yet.</p>
+        <a href="{% url 'dashboard' %}" class="btn-blue" style="width: auto; padding: 10px 24px; font-size: 14px;">
+          Explore Events
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

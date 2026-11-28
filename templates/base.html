@@ -1,0 +1,139 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CampusEvents - College Event Management System{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <!-- Chart.js for ML Attendance Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+  <!-- Top Red Brand Navigation Bar -->
+  <nav class="brand-navbar">
+    <a href="{% if user.is_authenticated %}{% if user.is_admin_user %}{% url 'admin_dashboard' %}{% else %}{% url 'dashboard' %}{% endif %}{% else %}{% url 'landing' %}{% endif %}" class="brand-title">
+      <span>CampusEvents</span>
+    </a>
+    <div class="brand-nav-links">
+      {% if user.is_authenticated %}
+        {% if user.is_admin_user %}
+          <a href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
+          <a href="{% url 'dashboard' %}">Student View</a>
+        {% else %}
+          <a href="{% url 'dashboard' %}">Dashboard</a>
+        {% endif %}
+        <a href="{% url 'logout' %}">Logout</a>
+      {% else %}
+        <a href="{% url 'signup' %}">Signup</a>
+        <a href="{% url 'landing' %}">Login</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  {% if user.is_authenticated and not hide_sub_header %}
+  <!-- White Sub-Header Bar (Calendar, Search, Notification Bell, User Pill) -->
+  <div class="sub-header-bar">
+    <div class="sub-header-left">
+      <span>📅 Campus Events</span>
+    </div>
+
+    <form method="GET" action="{% url 'dashboard' %}" class="search-box-container">
+      <input
+        type="text"
+        name="q"
+        placeholder="Search events, workshops, hackathons..."
+        value="{{ search_query|default:'' }}"
+      >
+      {% if selected_category and selected_category != 'All' %}
+        <input type="hidden" name="category" value="{{ selected_category }}">
+      {% endif %}
+      <button type="submit" class="search-icon-btn" title="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+    </form>
+
+    <div class="sub-header-right">
+      <!-- Notification Bell -->
+      <button type="button" class="notification-bell-btn" id="notificationBellBtn" title="Notifications">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        {% if unread_notifications_count > 0 %}
+          <span class="notification-badge">{{ unread_notifications_count }}</span>
+        {% endif %}
+      </button>
+
+      <!-- Notification Dropdown Menu (Screenshot 8 / 12) -->
+      <div class="notification-dropdown" id="notificationDropdownMenu">
+        <div style="padding: 12px 16px; font-weight: 700; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+          <span>Notifications</span>
+          <a href="{% url 'notifications' %}" style="font-size: 12px; color: #2563eb; text-decoration: none;">View All</a>
+        </div>
+        <div style="max-height: 280px; overflow-y: auto;">
+          {% for notif in recent_notifications %}
+            <div class="notification-item {% if not notif.is_read %}unread{% endif %}">
+              <div class="notification-msg">{{ notif.message }}</div>
+              <div class="notification-time">{{ notif.created_at|date:"M d, Y g:i A" }}</div>
+              {% if notif.event %}
+                <a href="{% url 'event_detail' notif.event.id %}" class="notification-link">View Event</a>
+              {% endif %}
+            </div>
+          {% empty %}
+            <div style="padding: 24px; text-align: center; color: #9ca3af; font-size: 13.5px;">
+              No notifications yet.
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- User Profile Pill & Dropdown (Screenshot 7) -->
+      <div class="user-pill" id="userPillBtn">
+        <span class="user-email-text">{{ user.email|default:user.username }}</span>
+        <div class="user-avatar-circle">
+          {% if user.get_avatar_url %}
+            <img src="{{ user.get_avatar_url }}" alt="{{ user.username }}">
+          {% else %}
+            <span>{{ user.username|slice:":1"|upper }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Profile Dropdown (Edit Interests, My Events, Settings, Sign Out) -->
+      <div class="user-dropdown-menu" id="userDropdownMenu">
+        {% if user.is_student_user %}
+          <a href="{% url 'edit_interests' %}" class="user-dropdown-item">Edit Interests</a>
+          <a href="{% url 'my_events' %}" class="user-dropdown-item">My Events</a>
+        {% endif %}
+        <a href="{% url 'settings' %}" class="user-dropdown-item">Settings</a>
+        <a href="{% url 'logout' %}" class="user-dropdown-item danger-text">Sign Out</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Django Feedback Messages -->
+  {% if messages %}
+    <div class="django-messages">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content Block -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

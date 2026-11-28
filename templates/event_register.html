@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register for {{ event.title }} - CampusEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 32px auto; padding: 0 20px;">
+  <div style="background: white; border-radius: 12px; padding: 36px 40px; box-shadow: var(--card-shadow); border: 1px solid #e2e8f0;">
+    <!-- Page Header (Screenshot 10) -->
+    <h2 style="font-size: 24px; font-weight: 700; color: #111827; text-align: center; margin-bottom: 28px;">
+      Register for {{ event.title }}
+    </h2>
+
+    <!-- Before You Register Box (Screenshot 10) -->
+    <div style="margin-bottom: 24px;">
+      <h3 style="font-size: 20px; font-weight: 700; color: #1f2937; margin-bottom: 14px;">
+        Before You Register
+      </h3>
+
+      <div style="font-size: 14px; line-height: 1.6; margin-bottom: 8px; color: #1f2937;">
+        <span>🟩</span> <strong>Pros:</strong>
+        {{ event.pros|default:"Gain real-world skills, certificates of participation, and network with peers and mentors." }}
+      </div>
+
+      <div style="font-size: 14px; line-height: 1.6; margin-bottom: 20px; color: #1f2937;">
+        <span>⚠️</span> <strong>Cons:</strong>
+        {{ event.cons|default:"Event schedule requires full dedication and punctual attendance for all sessions." }}
+      </div>
+    </div>
+
+    <!-- Registration Form (Screenshot 10) -->
+    <form method="POST">
+      {% csrf_token %}
+
+      <!-- Agreement Checkbox -->
+      <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 24px; padding: 12px 14px; background: #f8fafc; border-radius: 8px;">
+        {{ form.agree_conditions }}
+        <label for="{{ form.agree_conditions.id_for_label }}" style="font-size: 14px; font-weight: 500; color: #1f2937; cursor: pointer;">
+          I agree to the above conditions and wish to register.
+        </label>
+      </div>
+      {% if form.agree_conditions.errors %}
+        <div style="color: #ef4444; font-size: 13px; margin-top: -16px; margin-bottom: 16px;">
+          {{ form.agree_conditions.errors.0 }}
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label class="form-label" style="color: #374151;">Name</label>
+        {{ form.name }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" style="color: #374151;">Rollno</label>
+        {{ form.roll_no }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" style="color: #374151;">Branch</label>
+        {{ form.branch }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" style="color: #374151;">Year</label>
+        {{ form.year }}
+      </div>
+
+      <div class="form-group" style="margin-bottom: 28px;">
+        <label class="form-label" style="color: #374151;">College</label>
+        {{ form.college }}
+      </div>
+
+      <button type="submit" style="padding: 10px 24px; border: 1.5px solid #111827; background: #ffffff; color: #111827; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 2px; transition: all 0.2s;">
+        Submit Registration
+      </button>
+
+      <div style="text-align: center; margin-top: 24px;">
+        <a href="{% url 'event_detail' event.id %}" style="color: #2563eb; text-decoration: none; font-size: 14px; font-weight: 600;">
+          ← Back to Event Details
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

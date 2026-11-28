@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Settings - CampusEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 540px; margin: 40px auto; padding: 0 20px;">
+  <div class="settings-card">
+    <h3 style="font-size: 22px; font-weight: 700; color: #6d28d9; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+      <span>⚙️</span> Settings
+    </h3>
+
+    <div class="settings-avatar-big">
+      {% if user.get_avatar_url %}
+        <img src="{{ user.get_avatar_url }}" alt="{{ user.username }}">
+      {% else %}
+        <span>{{ user.username|slice:":1"|upper }}</span>
+      {% endif %}
+    </div>
+
+    <form method="POST" action="{% url 'settings' %}" enctype="multipart/form-data" style="width: 100%;">
+      {% csrf_token %}
+
+      <div style="display: flex; gap: 8px; margin-bottom: 24px; justify-content: center; align-items: center;">
+        <input type="file" name="avatar" accept="image/*" style="font-size: 13px; max-width: 200px;">
+        <button type="submit" style="padding: 7px 14px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
+          Upload Avatar
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" style="color: #374151;">Full Name</label>
+        <input type="text" name="full_name" value="{{ user.display_name }}" class="form-input" placeholder="Your Full Name">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" style="color: #374151;">Email</label>
+        <input type="email" value="{{ user.email }}" class="form-input" readonly style="background-color: #f3f4f6; cursor: not-allowed;">
+      </div>
+
+      {% if user.is_student_user %}
+        <div class="form-group">
+          <label class="form-label" style="color: #374151;">Roll No</label>
+          <input type="text" value="{{ user.roll_no|default:'' }}" class="form-input" readonly style="background-color: #f3f4f6;">
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="color: #374151;">Branch</label>
+          <input type="text" value="{{ user.branch|default:'' }}" class="form-input" readonly style="background-color: #f3f4f6;">
+        </div>
+      {% endif %}
+
+      <div style="margin-bottom: 24px;">
+        <span style="font-size: 13px; color: #4b5563;">Password</span><br>
+        <a href="{% url 'change_password' %}" style="font-size: 13px; color: #6d28d9; text-decoration: none; font-weight: 600;">
+          Change Password →
+        </a>
+      </div>
+
+      <button type="submit" class="btn-purple" style="margin-bottom: 16px; border-radius: 8px; padding: 12px;">
+        💾 Save Changes
+      </button>
+    </form>
+
+    <a href="{% url 'delete_account' %}" style="padding: 8px 18px; border: 1px solid #ef4444; color: #ef4444; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; margin-bottom: 20px;">
+      Delete Account
+    </a>
+
+    <a href="{% if user.is_admin_user %}{% url 'admin_dashboard' %}{% else %}{% url 'dashboard' %}{% endif %}" style="color: #6d28d9; text-decoration: none; font-size: 13.5px; font-weight: 600;">
+      ← Back to Dashboard
+    </a>
+  </div>
+</div>
+{% endblock %}

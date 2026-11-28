@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - CampusEvents{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard-container">
+  <!-- Admin Header Row (Screenshot 8) -->
+  <div class="admin-header-row">
+    <div class="admin-header-left">
+      <span>🧭 Admin Dashboard</span>
+    </div>
+    <div class="admin-header-actions">
+      <div class="user-avatar-circle" style="width: 36px; height: 36px;">
+        {% if user.get_avatar_url %}
+          <img src="{{ user.get_avatar_url }}" alt="{{ user.username }}">
+        {% else %}
+          <span>{{ user.username|slice:":2"|upper }}</span>
+        {% endif %}
+      </div>
+      <a href="{% url 'settings' %}" class="btn-pill-purple">⚙️ Profile Settings</a>
+      <a href="{% url 'logout' %}" class="btn-pill-red">Logout</a>
+    </div>
+  </div>
+
+  <!-- Metric Summary Cards -->
+  <div class="metrics-row">
+    <div class="metric-card">
+      <div class="metric-label">Total Events</div>
+      <div class="metric-val-blue">{{ total_events }}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Total Registrations</div>
+      <div class="metric-val-green">{{ total_registrations }}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Avg Attendance Rate</div>
+      <div class="metric-val-purple">{{ avg_attendance_rate }}</div>
+    </div>
+  </div>
+
+  <!-- Content Grid: Actions + Donut on Left, Bar Chart + Table on Right -->
+  <div class="admin-content-grid">
+    <!-- Left Column: Actions and Donut Chart -->
+    <div class="admin-actions-col">
+      <a href="{% url 'add_event' %}" class="btn-admin-action btn-action-indigo">
+        <span>➕</span> Add New Event
+      </a>
+      <a href="{% url 'add_event' %}" class="btn-admin-action btn-action-green">
+        <span>🚀</span> Manage Events
+      </a>
+      <a href="{% url 'registrations' %}" class="btn-admin-action btn-action-blue">
+        <span>📑</span> View Registrations
+      </a>
+
+      <!-- Attendance Distribution Donut Card -->
+      <div class="manage-events-card" style="margin-top: 10px;">
+        <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 12px; color: #1e293b; display: flex; align-items: center; gap: 6px;">
+          <span>🎯</span> Attendance Distribution
+        </h4>
+        <div style="height: 260px; position: relative;">
+          <canvas id="attendanceDonutChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Bar Chart and Table -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+      <!-- Actual vs Predicted Attendance Bar Chart (ML Analytics) -->
+      <div class="manage-events-card">
+        <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 16px; color: #1e293b; display: flex; align-items: center; gap: 6px;">
+          <span>📊</span> Actual vs Predicted Attendance
+        </h4>
+        <div style="height: 280px; position: relative;">
+          <canvas id="actualVsPredictedChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Event Attendance Details Table -->
+      <div class="manage-events-card">
+        <h4 style="font-size: 16px; font-weight: 700; margin-bottom: 16px; color: #1e293b; display: flex; align-items: center; gap: 6px;">
+          <span>📑</span> Event Attendance Details
+        </h4>
+        <div style="max-height: 480px; overflow-y: auto;">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th style="text-align: center;">Actual Attendance</th>
+                <th style="text-align: center;">Predicted Attendance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in attendance_data %}
+                <tr>
+                  <td style="font-weight: 600; color: #1e293b;">{{ item.event.title }}</td>
+                  <td style="text-align: center; font-weight: 700; color: #2563eb;">{{ item.actual }}</td>
+                  <td style="text-align: center; font-weight: 700; color: #ef4444;">{{ item.predicted }}</td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="3" style="text-align: center; color: #9ca3af; padding: 24px;">No event data available yet.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // 1. Donut Chart - Attendance Distribution
+  const donutCtx = document.getElementById('attendanceDonutChart').getContext('2d');
+  const donutLabels = JSON.parse('{{ donut_labels_json|escapejs }}');
+  const donutValues = JSON.parse('{{ donut_values_json|escapejs }}');
+
+  new Chart(donutCtx, {
+    type: 'doughnut',
+    data: {
+      labels: donutLabels.length ? donutLabels : ['No Data'],
+      datasets: [{
+        data: donutValues.length ? donutValues : [1],
+        backgroundColor: [
+          '#ef4444', '#f97316', '#eab308', '#84cc16',
+          '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'
+        ],
+        borderWidth: 2,
+        borderColor: '#ffffff',
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { boxWidth: 10, font: { size: 10 } }
+        }
+      },
+      cutout: '65%'
+    }
+  });
+
+  // 2. Bar Chart - Actual vs Predicted Attendance
+  const barCtx = document.getElementById('actualVsPredictedChart').getContext('2d');
+  const barLabels = JSON.parse('{{ bar_labels_json|escapejs }}');
+  const barActual = JSON.parse('{{ bar_actual_json|escapejs }}');
+  const barPredicted = JSON.parse('{{ bar_predicted_json|escapejs }}');
+
+  new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: barLabels.map(l => l.length > 20 ? l.substring(0, 18) + '...' : l),
+      datasets: [
+        {
+          label: 'Actual Attendance',
+          data: barActual,
+          backgroundColor: '#8b5cf6',
+          borderRadius: 4,
+        },
+        {
+          label: 'Predicted Attendance',
+          data: barPredicted,
+          backgroundColor: '#34d399',
+          borderRadius: 4,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top' },
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: '#f1f5f9' }
+        },
+        x: {
+          ticks: { maxRotation: 45, minRotation: 30, font: { size: 9 } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}

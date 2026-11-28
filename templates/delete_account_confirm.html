@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirm Delete Account - CampusEvents{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 50px auto; padding: 0 20px;">
+  <div style="background: white; border-radius: 16px; padding: 32px; box-shadow: var(--card-shadow); text-align: center; border: 1px solid #fee2e2;">
+    <div style="font-size: 42px; margin-bottom: 12px;">⚠️</div>
+    <h3 style="font-size: 20px; font-weight: 700; color: #991b1b; margin-bottom: 12px;">
+      Delete Account
+    </h3>
+    <p style="font-size: 14px; color: #4b5563; line-height: 1.5; margin-bottom: 24px;">
+      Are you sure you want to delete your account? This action is permanent and will remove all your event registrations and profile data.
+    </p>
+
+    <form method="POST">
+      {% csrf_token %}
+      <button type="submit" style="background: #dc2626; color: white; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-right: 10px;">
+        Yes, Delete My Account
+      </button>
+      <a href="{% url 'settings' %}" style="background: #e5e7eb; color: #374151; padding: 10px 20px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 14px; display: inline-block;">
+        Cancel
+      </a>
+    </form>
+  </div>
+</div>
+{% endblock %}
